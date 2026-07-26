@@ -66,7 +66,7 @@ $ @SYS$UPDATE:VMSINSTAL LADDER010 disk:[...VAXLADDER.KIT]
 ```
 
 It installs the images into `SYS$SYSTEM:` and the command definitions into
-`SYS$LIBRARY:LADDER_SYMBOLS.COM`. See [kit/README.md](kit/README.md) for details.
+`SYS$MANAGER:LADDER$STARTUP.COM`. See [kit/README.md](kit/README.md) for details.
 
 ## First run: configure your terminal
 
