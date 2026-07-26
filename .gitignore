@@ -18,6 +18,10 @@
 LADDER.DAT
 ladder.dat
 
+# VMSINSTAL saveset built by kit/MAKE_KIT.COM
+*.A
+*.a
+
 # Editor / OS cruft
 *~
 .DS_Store

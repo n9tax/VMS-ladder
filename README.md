@@ -53,6 +53,21 @@ $ MMS
 This produces `LADDER.EXE` (the game), `LADCONF.EXE` (the configurator), and
 `KEYCODE.EXE` (a small terminal-key diagnostic — see Troubleshooting).
 
+## Installing (VMSINSTAL kit)
+
+To distribute the built game as a proper OpenVMS kit, [kit/](kit/) packages the
+images into a classic VMSINSTAL saveset:
+
+```
+$ @BUILD                 ! build the images first
+$ SET DEFAULT [.KIT]
+$ @MAKE_KIT              ! produces LADDER010.A
+$ @SYS$UPDATE:VMSINSTAL LADDER010 disk:[...VAXLADDER.KIT]
+```
+
+It installs the images into `SYS$SYSTEM:` and the command definitions into
+`SYS$LIBRARY:LADDER_SYMBOLS.COM`. See [kit/README.md](kit/README.md) for details.
+
 ## First run: configure your terminal
 
 Like the original CP/M game's `LADCONF`, a small setup program writes a

@@ -1,0 +1,29 @@
+                       VAX Ladder V1.0 - Release Notes
+                       ===============================
+
+VAX Ladder is a port of the 1982 CP/M arcade game "Ladder" (originally by
+Yahoo Software) to OpenVMS/VAX, for real DEC terminals.
+
+Contents of this kit
+--------------------
+    LADDER.EXE         The game
+    LADCONF.EXE        Terminal / movement-key configurator
+    KEYCODE.EXE        Terminal key-code diagnostic
+    LADDER_SYMBOLS.COM Foreign-command definitions (installed to SYS$LIBRARY)
+
+Requirements
+------------
+    * OpenVMS VAX V6.0 or later.
+    * A VT-series terminal (or emulator).  Run LADCONF once to pick your
+      terminal type; without it the game assumes VT100.
+
+Getting started
+---------------
+    $ @SYS$LIBRARY:LADDER_SYMBOLS
+    $ LADCONF            ! first time only - choose terminal and keys
+    $ LADDER
+
+Controls default to  I/J/K/L or the arrow keys to move, SPACE to jump,
+P to pause, + / - to change speed, and Q to quit.
+
+This is free software under the GNU General Public License v3 or later.
