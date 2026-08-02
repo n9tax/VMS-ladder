@@ -14,6 +14,7 @@
  */
 #include "ladder.h"
 #include "term.h"
+#include "score.h"
 #include "plat.h"
 
 #include <stdio.h>
@@ -925,6 +926,82 @@ static int play_level(Session *s)
     }
 }
 
+
+/* ---- Name entry for the score table ------------------------------------ */
+
+/* Ask the player to type a name.
+ *
+ * Needed because a show runs on one shared login: taking the name from the
+ * username would put the same one against every score on the board.
+ *
+ * The escape handling mirrors read_keys() below -- Ladder decodes cursor keys
+ * inline rather than in term.c, and without swallowing the introducer here an
+ * arrow key would drop a stray "[" and "A" into somebody's name.  Space is
+ * refused: the score file keeps the name in a whitespace-delimited field.
+ */
+static void read_player_name(int row, char *buf, int max)
+{
+    int n = 0;
+    int esc = 0;
+    long idle = 0;
+
+    buf[0] = '\0';
+
+    while (plat_getkey() >= 0)          /* anything typed at the dying player */
+        ;
+
+    for (;;) {
+        char field[SCORE_NAME_LEN + 8];
+        int c, i;
+
+        strcpy(field, "NAME: ");
+        strcat(field, buf);
+        i = (int)strlen(field);
+        while (i < 6 + max) field[i++] = '_';
+        field[i] = '\0';
+        draw_centered(row, field);
+        term_refresh();
+
+        c = plat_getkey();
+        if (c < 0) {
+            plat_wait_ms(30);
+            /* Give up after about half a minute of nothing and record whatever
+             * has been typed.  This is a machine left running unattended at a
+             * show: somebody will walk away mid-prompt, and a cabinet stuck on
+             * a name field until an operator notices is worse than a score
+             * filed under a half-typed name.  It is also the backstop if the
+             * confirm key is ever dead again on some terminal -- which is
+             * exactly how this screen first trapped a player. */
+            if (++idle > (30 * 1000) / 30)
+                break;
+            continue;
+        }
+        idle = 0;
+
+        if (esc == 1) {
+            if (c == '[' || c == 'O') { esc = 2; continue; }
+            esc = 0;
+        } else if (esc == 2) {
+            esc = 0;                     /* swallow the final byte */
+            continue;
+        }
+        if (c == 27)                    { esc = 1; continue; }
+        if (c == 0x9B || c == 0x8F)     { esc = 2; continue; }
+        if (c == '[' || c == 'O')       { esc = 2; continue; }
+
+        if (c == '\r' || c == '\n')
+            break;
+        if (c == 8 || c == 127) {
+            if (n > 0) buf[--n] = '\0';
+            continue;
+        }
+        if (c > 32 && c < 127 && n < max) {
+            buf[n++] = (char)c;
+            buf[n] = '\0';
+        }
+    }
+}
+
 /* ---- Game over screen -------------------------------------------------- */
 
 static void game_over(Session *s)
@@ -939,7 +1016,29 @@ static void game_over(Session *s)
             (s->level_number % NUM_LEVELS) + 1,
             LEVELS[s->level_number % NUM_LEVELS].name);
     draw_centered(12, line);
-    draw_centered(15, "Press any key to return to the menu");
+
+    /* Only interrupt the player if the score earned it.  Being asked for a
+     * name when you did not place is the small wrongness that makes a game
+     * feel unfinished, and at a show it is a queue of people waiting. */
+    if (score_would_place((long)s->score)) {
+        char who[SCORE_NAME_LEN];
+        char detail[SCORE_DETAIL_LEN];
+
+        draw_centered(14, "You made the high score table!");
+        term_refresh();
+        read_player_name(15, who, SCORE_NAME_LEN - 1);
+
+        sprintf(detail, "LEVEL %d", (s->level_number % NUM_LEVELS) + 1);
+        score_add((long)s->score, who, detail);
+
+        term_clear();
+        draw_centered(9, "G A M E   O V E R");
+        sprintf(line, "Final score: %d", s->score);
+        draw_centered(11, line);
+        draw_centered(13, "Recorded.");
+    }
+
+    draw_centered(17, "Press any key to return to the menu");
     term_refresh();
     for (t = 0; t < 200; t++) {  /* ~6s max, or until a key */
         if (plat_getkey() >= 0) break;
@@ -1018,6 +1117,9 @@ int main(void)
          * player how to configure their terminal. */
         config_defaults(&cfg);
     }
+
+    score_init("LADDER");
+    score_load();
 
     if (plat_init() != 0) {
         fprintf(stderr, "Ladder: this program must be run on a terminal.\n");

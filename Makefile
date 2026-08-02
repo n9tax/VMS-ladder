@@ -11,7 +11,8 @@ CC      ?= cc
 CFLAGS  ?= -O2 -Wall -Wextra -std=c89 -pedantic
 SRCDIR   = src
 
-COMMON   = $(SRCDIR)/config.c $(SRCDIR)/levels.c $(SRCDIR)/plat_posix.c
+COMMON   = $(SRCDIR)/config.c $(SRCDIR)/levels.c $(SRCDIR)/plat_posix.c \
+           $(SRCDIR)/score.c $(SRCDIR)/scorefile.c $(SRCDIR)/notify_posix.c
 GAME_SRC = $(SRCDIR)/game.c $(SRCDIR)/term.c $(COMMON)
 CONF_SRC = $(SRCDIR)/ladconf.c $(SRCDIR)/config.c $(SRCDIR)/levels.c
 KEY_SRC  = $(SRCDIR)/keycode.c $(SRCDIR)/plat_posix.c
